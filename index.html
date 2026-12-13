@@ -40,7 +40,7 @@ dialog button{font:inherit;font-size:16px;padding:8px 12px;border:0;border-radiu
   // déchiffrement de l'application : PBKDF2-SHA256 puis AES-GCM (un mauvais code échoue sans rien afficher)
   async function unlock(pw) {
     if (!pw) return;
-    const r = await fetch("brief.dat?v=20261213r"); if (!r.ok) return;
+    const r = await fetch("brief.dat?v=20261213t"); if (!r.ok) return;
     const buf = new Uint8Array(await r.arrayBuffer());
     if (String.fromCharCode(...buf.slice(0, 4)) !== "BRF1") return;
     const salt = buf.slice(4, 20), iter = new DataView(buf.buffer, 20, 4).getUint32(0), iv = buf.slice(24, 36), ct = buf.slice(36);
