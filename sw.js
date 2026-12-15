@@ -2,7 +2,7 @@
 // L'application (page, brief.dat chiffré, bibliothèques) : réseau d'abord, copie gardée pour l'ouvrir sans réseau.
 // Réponses du relais (météo, NOTAM, cartes…) et fonds de carte : réseau d'abord, dernière copie si hors ligne,
 // marquée « x-sw-at » (heure de la copie) pour que l'app l'affiche comme donnée en cache. Les PDF CrewBriefing ne sont pas copiés ici.
-const VER = "20261215f", APP = "brief-app-" + VER, RT = "brief-data";
+const VER = "20261215k", APP = "brief-app-" + VER, RT = "brief-data";
 const CORE = ["./", "index.html", "brief.dat?v=" + VER, "pdfjs.js", "pdfjs-worker.js", "pdf-lib.js", "config.js"];
 
 self.addEventListener("install", e => {
@@ -22,7 +22,8 @@ self.addEventListener("fetch", e => {
   if (u.origin === location.origin) {
     e.respondWith((async () => {
       const c = await caches.open(APP);
-      try { const res = await fetch(r); if (res.ok) c.put(r, res.clone()).catch(() => {}); return res; }
+      // revalidation systématique auprès de GitHub (sinon Safari peut garder l'ancienne version jusqu'à 10 min)
+      try { const res = await fetch(r.url, { cache: "no-cache", credentials: "same-origin" }); if (res.ok) c.put(r, res.clone()).catch(() => {}); return res; }
       catch (err) { return (await c.match(r, { ignoreSearch: true })) || (r.mode === "navigate" ? await c.match("index.html", { ignoreSearch: true }) : null) || Response.error(); }
     })());
     return;
