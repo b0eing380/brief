@@ -2,7 +2,7 @@
 // L'application (page, brief.dat chiffré, bibliothèques) : réseau d'abord, copie gardée pour l'ouvrir sans réseau.
 // Réponses du relais (météo, NOTAM, cartes…) et fonds de carte : réseau d'abord, dernière copie si hors ligne,
 // marquée « x-sw-at » (heure de la copie) pour que l'app l'affiche comme donnée en cache. Les PDF CrewBriefing ne sont pas copiés ici.
-const VER = "20261216f", APP = "brief-app-" + VER, RT = "brief-data";
+const VER = "20261216l", APP = "brief-app-" + VER, RT = "brief-data";
 const CORE = ["./", "index.html", "brief.dat?v=" + VER, "pdfjs.js", "pdfjs-worker.js", "pdf-lib.js", "config.js"];
 
 self.addEventListener("install", e => {
