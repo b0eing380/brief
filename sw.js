@@ -2,7 +2,7 @@
 // L'application (page, brief.dat chiffré, bibliothèques) : réseau d'abord, copie gardée pour l'ouvrir sans réseau.
 // Réponses du relais (météo, NOTAM, cartes…) et fonds de carte : réseau d'abord, dernière copie si hors ligne,
 // marquée « x-sw-at » (heure de la copie) pour que l'app l'affiche comme donnée en cache. Les PDF CrewBriefing ne sont pas copiés ici.
-const VER = "20261216a", APP = "brief-app-" + VER, RT = "brief-data";
+const VER = "20261216b", APP = "brief-app-" + VER, RT = "brief-data";
 const CORE = ["./", "index.html", "brief.dat?v=" + VER, "pdfjs.js", "pdfjs-worker.js", "pdf-lib.js", "config.js"];
 
 self.addEventListener("install", e => {
@@ -28,14 +28,14 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
-  const relay = /\.workers\.dev$/.test(u.hostname) && !u.searchParams.has("cbget");
+  const relay = (/\.workers\.dev$/.test(u.hostname) && !u.searchParams.has("cbget")) || u.hostname === "api.open-meteo.com";   // météo du modèle (coupe) : même traitement que le relais
   const tiles = /(^|\.)api\.mapbox\.com$/.test(u.hostname) || /(^|\.)view\.eumetsat\.int$/.test(u.hostname);
   if (!relay && !tiles) return;
   e.respondWith((async () => {
     const c = await caches.open(RT);
     try {
       const res = await fetch(r);
-      if (relay ? res.ok : res.ok || res.type === "opaque") (relay ? stamp(res) : Promise.resolve(res.clone())).then(x => c.put(r, x)).then(() => trim(c, 150)).catch(() => {});
+      if (relay ? res.ok : res.ok || res.type === "opaque") (relay ? stamp(res) : Promise.resolve(res.clone())).then(x => c.put(r, x)).then(() => trim(c, 400)).catch(() => {});
       return res;
     } catch (err) { const hit = await c.match(r); if (hit) return hit; throw err; }
   })());
